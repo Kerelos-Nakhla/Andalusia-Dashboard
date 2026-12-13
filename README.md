@@ -14,7 +14,135 @@
 
 ---
 
-## 📌 Executive Overview
+## What this answers
+
+- Whether each business unit and clinical department hit its volume and revenue targets across March, April and May 2025.
+- How payer mix shapes the money: 85.20% credit and insurance against 14.80% self-pay, across $575.2M in realized revenue.
+- How marketing leads and CRM activity convert into patient volume and revenue, and which drivers move revenue per patient.
+
+## Data
+
+> **Data:** the dataset in this repository is a training dataset, not real Andalusia Hospitals Group data. The figures in this README and in the report are illustrative and do not represent actual Andalusia Hospitals Group financial or operational performance. This project is not affiliated with, endorsed by, or sponsored by Andalusia Hospitals Group.
+
+### 🏗️ Data Architecture & Star Schema
+
+The analytics architecture integrates clinical throughput, billing, marketing, and CRM dimensions into a star schema:
+
+```
+                  ┌──────────────────────┐
+                  │       dim_date       │
+                  └──────────┬───────────┘
+                             │
+       ┌─────────────────────┼─────────────────────┐
+       ▼                     ▼                     ▼
+┌──────────────┐      ┌──────────────┐      ┌──────────────┐
+│    dim_bu    │      │ fact_billing │      │ dim_country  │
+└──────┬───────┘      └──────┬───────┘      └──────┬───────┘
+       │                     │                     │
+       └─────────────────────┼─────────────────────┘
+                             │
+       ┌─────────────────────┼─────────────────────┐
+       ▼                     ▼                     ▼
+┌──────────────┐      ┌──────────────┐      ┌──────────────┐
+│ dim_medical_ │      │ fact_market- │      │ dim_payment  │
+│  department  │      │     ing      │      │              │
+└──────────────┘      └──────────────┘      └──────────────┘
+```
+
+- **Fact Tables:**
+  - `fact_billing` (146 records, 17 fields): Clinical volume, consultation value, revenue actuals, targets, historicals, and baselines across all clinical partitions.
+  - `fact_marketing` (9 records, 11 fields): Digital marketing acquisition channel metrics, actual/target revenue, volume, and RPP.
+  - `fact_medical_crm` (9 records, 11 fields): CRM lead tracking, appointment throughput, actual/target revenue, volume, and CPV.
+- **Dimension Tables:**
+  - `dim_bu` (3 records): Hospital business units (`AMH`, `ASH`, `HJH`).
+  - `dim_country` (2 records): Country markets (`Egypt`, `KSA`).
+  - `dim_medical_department` (10 records): Specialty departments (Cath LAB, ER, Inpatient, Outpatient, ICU, CCU, NICU, PICU, Open Heart, Pharmacy).
+  - `dim_payment` (2 records): Settlement types (`Cash`, `Credit`).
+  - `dim_date` (3 records): Monthly calendar dates and temporal attributes.
+- **Disconnected Matrix Tables:**
+  - `Metrics`: Calculated table providing 18 metric/group combinations for dynamic matrix evaluation.
+  - `Matrix`: Visual category helper table for tabular matrix layouts.
+
+#### 📐 Galaxy Schema Representation
+<p align="center">
+  <img src="./Dashboard%20Previews/Model.png" alt="Andalusia Healthcare Performance — Power BI Data Model" width="95%">
+</p>
+
+### ⚙️ ETL & Power Query Data Pipeline
+
+1. **Extraction & Standardization:**
+   - Multi-source Excel workbooks (`fact_billing.xlsx`, `dim_*.xlsx`) normalized in Power Query (M).
+   - Date keys cast into standard integer surrogate keys (`YYYYMMDD`).
+2. **Schema Cleansing & Typing:**
+   - Currency fields typed as `Fixed Decimal Number` / `Currency` to prevent floating-point calculation drift.
+   - Clinical volume measures typed as `Whole Number` (Integer).
+   - Zero-division guardrails applied across all ratio calculations via DAX `DIVIDE()`.
+3. **Disconnected Modeling:**
+   - Custom DAX table `DATATABLE()` generation for matrix row-swapping without Cartesian product degradation.
+
+## Getting Started
+
+1. Open `Andalusia.pbix` in Power BI Desktop. The report was built with a recent Power BI Desktop version.
+2. The source workbooks are the `.xlsx` files in `Data/`. If Power BI asks for the source location, point it at that folder and refresh the model.
+3. `Dashboard Previews/` holds a screenshot of every report page, so the report can be followed without opening the file.
+
+What is in the repository: the `.pbix` report, the `Data/` workbooks (one table per file), the `Dashboard Previews/` screenshots, the `Assets/` images used in the report, and `sql/` with the SQL practice questions.
+
+### 📁 Repository Structure
+
+```
+Andalusia-Dashboard/
+│
+├── Andalusia.pbix                      # Production Power BI Report & Semantic Model
+│
+├── Dashboard Previews/                 # High-resolution report screenshots
+│   ├── Landing Page.png                # Dashboard landing page
+│   ├── Overview Page.png               # Executive report view
+│   └── Model.png                       # Galaxy schema diagram
+│
+├── Data/                               # Source dataset workbooks
+│   ├── dim_bu.xlsx                     # Hospital business units dimension
+│   ├── dim_country.xlsx                # Country dimension (Egypt, KSA)
+│   ├── dim_date.xlsx                   # Fiscal calendar & date dimension
+│   ├── dim_medical_department.xlsx     # 10 clinical medical departments
+│   ├── dim_payment.xlsx                # Payment channels (Cash, Credit)
+│   ├── fact_billing.xlsx               # Core hospital billing transactions
+│   ├── fact_marketing.xlsx             # Digital marketing acquisition metrics
+│   └── fact_medical_crm.xlsx           # Patient CRM conversion metrics
+│
+├── LICENSE                             # MIT License
+└── README.md                           # Enterprise documentation & data analysis
+```
+
+### 🛠️ Tools & Technologies
+
+- **Business Intelligence:** Microsoft Power BI Desktop (May 2024+ release)
+- **Calculation Engine:** DAX (Data Analysis Expressions) with dynamic disconnected matrix switching
+- **Data Modeling:** Dimensional Star Schema modeling & surrogate key mapping
+- **Data Engineering:** Power Query (M Language) for ETL extraction and typing
+- **Analytics Domain:** Healthcare Financial Management, Hospital Capacity Planning & Clinical Variance Tracking
+
+## Dashboard Preview
+
+### 🖼️ Dashboard Visual Tour & Storytelling
+
+#### 1. Landing Page
+The landing page introduces the Andalusia healthcare analytics experience and its navigation:
+
+<p align="center">
+  <img src="./Dashboard%20Previews/Landing%20Page.png" alt="Andalusia Healthcare Performance — Landing Page" width="95%">
+</p>
+
+#### 2. Overview Page — Executive Healthcare Dashboard
+Displays the high-level KPI card array, multi-level slicers (Country, Business Unit, Department, Payment Method, Month), and dynamic matrix table reporting financial realization against targets:
+
+<p align="center">
+  <img src="./Dashboard%20Previews/Overview%20Page.png" alt="Andalusia Healthcare Performance — Overview Page" width="95%">
+</p>
+
+## Analysis
+
+### 📌 Executive Overview
 
 The **Andalusia Healthcare Performance & Financial Intelligence System** is an enterprise-grade hospital analytics suite built in Power BI for **Andalusia Hospitals Group**. Designed for hospital C-suite executives, medical directors, and financial controllers, the dashboard monitors operational throughput, consultation volume (C/V), payer mix, marketing lead conversion, and target revenue realization across specialized medical facilities in **Egypt** and the **Kingdom of Saudi Arabia (KSA)**.
 
@@ -36,9 +164,7 @@ Operating across 3 premier hospital business units (**AMH**, **ASH**, and **HJH*
 └──────────────────────┘ └──────────────────────┘ └──────────────────────┘
 ```
 
----
-
-## 📊 Executive Scorecard & Key Performance Indicators (KPIs)
+### 📊 Executive Scorecard & Key Performance Indicators (KPIs)
 
 The following financial and operational metrics are computed across the full enterprise dataset (March – May 2025):
 
@@ -50,9 +176,7 @@ The following financial and operational metrics are computed across the full ent
 | **Digital Marketing Revenue** | **$72,615,837.94** | $150,682,942.26 | -$78,067,104.32 | — | $83,487,241.15 | **48.19%** | **-13.02%** |
 | **Medical CRM Revenue** | **$74,950,599.78** | $101,984,185.44 | -$27,033,585.66 | — | — | **73.49%** | — |
 
----
-
-## 🏥 Business Unit & Regional Performance
+### 🏥 Business Unit & Regional Performance
 
 The healthcare group operates across two geographic territories: **Egypt** (comprising **AMH** and **ASH**) and **KSA** (comprising **HJH** - Hai Al Jamea Hospital, Jeddah):
 
@@ -63,13 +187,11 @@ The healthcare group operates across two geographic territories: **Egypt** (comp
 | **HJH** (Hai Al Jamea Hospital) | KSA | **$151,843,240.03** | $167,015,996.38 | -$15,172,756.35 | **90.92%** | **+36.86%** | 49,004 | 65,103 | 75.27% |
 | **Total Portfolio** | **Multi-Country** | **$575,194,957.95** | **$724,887,777.62** | **-$149,692,819.67** | **79.35%** | **+24.05%** | **174,824** | **243,620** | **71.76%** |
 
-### 🌍 Geographic Regional Comparison
+#### 🌍 Geographic Regional Comparison
 - **Egypt Territory (AMH + ASH):** **$423,351,717.92** (73.60% portfolio revenue share) | Target: $557.87M | Achievement: **75.89%** | Volume: 125,820 patients.
 - **KSA Territory (HJH):** **$151,843,240.03** (26.40% portfolio revenue share) | Target: $167.02M | Achievement: **90.92%** | Volume: 49,004 patients.
 
----
-
-## 🩺 Comprehensive Clinical Department Analysis
+### 🩺 Comprehensive Clinical Department Analysis
 
 Analysis of all 10 specialized medical departments and service centers across the hospital network, ranked by total realized revenue:
 
@@ -86,9 +208,7 @@ Analysis of all 10 specialized medical departments and service centers across th
 | **PICU (Pediatric ICU)** | **$8,581,884.99** | 1.49% | $6,689,243.69 | **128.29%** | -14.29% | 398 | 173.04% | Pediatric critical care & inpatient monitoring |
 | **Open Heart Surgery** | **$7,492,663.47** | 1.30% | $4,135,717.46 | **181.17%** | +27.82% | 296 | 477.42% | Major cardiothoracic surgical procedures |
 
----
-
-## 💳 Payer Mix & Financial Risk Analysis
+### 💳 Payer Mix & Financial Risk Analysis
 
 Healthcare revenue is segmented into two core settlement channels: **Credit (Health Insurance / Corporate)** and **Cash (Direct Self-Pay)**:
 
@@ -103,9 +223,7 @@ Credit / Insurance : [███████████████████�
 Cash / Direct      : [███████] 14.80% ($85.1M)
 ```
 
----
-
-## 📅 Monthly Performance & Realization Trend
+### 📅 Monthly Performance & Realization Trend
 
 Performance progression across the 3 analyzed months of 2025:
 
@@ -115,26 +233,22 @@ Performance progression across the 3 analyzed months of 2025:
 | **April 2025** | **$242,184,435.39** | $246,681,004.22 | **-$4,496,568.83** | **98.18%** | **+69.08%** | **79,842** | **97.68%** |
 | **May 2025** | $121,475,667.43 | $238,265,168.67 | -$116,789,501.24 | 50.98% | -27.26% | 29,604 | 36.66% |
 
----
-
-## 📢 Patient Acquisition & CRM Conversion Funnel
+### 📢 Patient Acquisition & CRM Conversion Funnel
 
 The data model correlates financial billing with digital marketing spend and clinical CRM lead pipelines:
 
-### 1. Digital Marketing Performance (`fact_marketing`)
+#### 1. Digital Marketing Performance (`fact_marketing`)
 - **Realized Marketing Revenue:** **$72,615,837.94** (vs **$150.68M Target**, **48.19% Ach %**)
 - **Marketing Patient Volume:** **54,295** (vs **110,952 Target**, **48.94% Ach %**)
 - **Realized Revenue Per Patient (RPP):** **$12,513.53** (vs **$12,776.73 Target**, **97.94% Ach %**)
 - **Growth vs Baseline:** **-13.02%** revenue contraction against the $83.49M baseline benchmark.
 
-### 2. Medical CRM Performance (`fact_medical_crm`)
+#### 2. Medical CRM Performance (`fact_medical_crm`)
 - **Realized CRM Revenue:** **$74,950,599.78** (vs **$101.98M Target**, **73.49% Ach %**)
 - **CRM Inpatient / Clinic Volume:** **39,604** (vs **57,635 Target**, **68.72% Ach %**)
 - **Realized Cost Per Visit (CPV):** **$20,077.46** (vs **$17,839.06 Target**, **112.55% Ach %**)
 
----
-
-## 💡 Key Strategic Insights & Discoveries
+### 💡 Key Strategic Insights & Discoveries
 
 1. **The $149.7M Target Gap Bottleneck:**
    - Realized revenue of **$575.2M achieved 79.35%** of the allocated $724.9M target.
@@ -157,13 +271,11 @@ The data model correlates financial billing with digital marketing spend and cli
 5. **Heavy Institutional Payer Reliance (85.20% Credit):**
    - With **85.20% of revenue coming through corporate and private health insurers**, cash flow stability heavily depends on medical claim approval velocity, denial management, and insurer reimbursement cycles.
 
----
-
-## 📐 Core DAX Measures & Formulas Reference
+### 📐 Core DAX Measures & Formulas Reference
 
 All business logic is implemented via modular DAX measure groups in the Power BI Semantic Model:
 
-### 1. Financial & Clinical Billing Measures (`Dax Billing`)
+#### 1. Financial & Clinical Billing Measures (`Dax Billing`)
 
 ```dax
 // --- Base Aggregations ---
@@ -229,7 +341,7 @@ DIVIDE(
 )
 ```
 
-### 2. Dynamic Matrix Switcher (`Metrics`)
+#### 2. Dynamic Matrix Switcher (`Metrics`)
 
 A disconnected calculated table (`Metrics`) drives dynamic matrix visual pivoting across groups and calculation types:
 
@@ -265,7 +377,7 @@ SWITCH(
 )
 ```
 
-### 3. Digital Marketing Measures (`Dax Digital Marketing`)
+#### 3. Digital Marketing Measures (`Dax Digital Marketing`)
 
 ```dax
 Ach % Revenue DM = DIVIDE(SUM('fact_marketing'[Actual Revenue]), SUM('fact_marketing'[Target Revenue]))
@@ -281,7 +393,7 @@ G % Volume DM = DIVIDE((SUM('fact_marketing'[Actual Volume]) - SUM('fact_marketi
 G % RPP DM = DIVIDE((SUM('fact_marketing'[Actual RPP]) - SUM('fact_marketing'[Baseline RPP])), SUM('fact_marketing'[Baseline RPP]))
 ```
 
-### 4. Medical CRM Funnel Measures (`Dax Medica CRM`)
+#### 4. Medical CRM Funnel Measures (`Dax Medica CRM`)
 
 ```dax
 Ach % Revenue MCRM = DIVIDE(SUM('fact_medical_crm'[Actual Revenue]), SUM('fact_medical_crm'[Target Revenue]))
@@ -297,123 +409,26 @@ G % Volume MCRM = DIVIDE((SUM('fact_medical_crm'[Actual Volume]) - SUM('fact_med
 G % CPV MCRM = DIVIDE((SUM('fact_medical_crm'[Actual CPV]) - SUM('fact_medical_crm'[Baseline CPV])), SUM('fact_medical_crm'[Baseline CPV]))
 ```
 
----
+## SQL
 
-## 🖼️ Dashboard Visual Tour & Storytelling
+The SQL side of this project is being added. `sql/README.md` tracks the five questions below as a checklist and `sql/queries.sql` will hold the queries. Nothing has been written there yet, so no query results are published for these questions.
 
-### 1. Landing Page
-The landing page introduces the Andalusia healthcare analytics experience and its navigation:
+The schema is the set of workbooks in `Data/`, one table per file. Load them into any SQL engine (DuckDB, SQLite, SQL Server, PostgreSQL) to run the queries.
 
-<p align="center">
-  <img src="./Dashboard%20Previews/Landing%20Page.png" alt="Andalusia Healthcare Performance — Landing Page" width="95%">
-</p>
+1. For each business unit, rank medical departments by revenue variance against target (`actual_revenue - target_revenue`) and return the top 3 per unit (`ROW_NUMBER` over `fact_billing` and `dim_medical_department`).
+2. Monthly realization rate (actual revenue divided by target revenue) per business unit, with the change against the previous month (`LAG`) for March to May 2025.
+3. Payer mix: each payment type's share of actual revenue per business unit, using a windowed total (`SUM ... OVER (PARTITION BY bu_key)`).
+4. Data-quality check: `fact_billing` rows whose `medical_department_key`, `bu_key`, `payment_key` or `date` has no match in the dimensions, plus duplicate rows at the same grain (business unit, country, department, date, payment type).
+5. Funnel by business unit: line up marketing, CRM and billing actual volumes for the same business unit and date, and compute the drop-off from one stage to the next (`fact_marketing`, `fact_medical_crm`, `fact_billing` joined on `bu_key` and `date`).
 
-### 2. Overview Page — Executive Healthcare Dashboard
-Displays the high-level KPI card array, multi-level slicers (Country, Business Unit, Department, Payment Method, Month), and dynamic matrix table reporting financial realization against targets:
+## Notes and limitations
 
-<p align="center">
-  <img src="./Dashboard%20Previews/Overview%20Page.png" alt="Andalusia Healthcare Performance — Overview Page" width="95%">
-</p>
+- Every figure in this README is computed from the training dataset in `Data/`. Treat the numbers as an illustration of the analysis, not as a report on the real organisation.
+- The screenshots in `Dashboard Previews/` are static. Interactivity (slicers, drill-through, tooltips) needs the `.pbix` file opened in Power BI Desktop.
+- The SQL section is a plan, not a result. The five questions are listed so the queries can be reviewed as they are written.
+- Bands, tiers and segments used in the report are fields defined in the dataset, not external industry benchmarks.
 
----
+### 📜 License & Author
 
-## 🏗️ Data Architecture & Star Schema
-
-The analytics architecture integrates clinical throughput, billing, marketing, and CRM dimensions into a star schema:
-
-```
-                  ┌──────────────────────┐
-                  │       dim_date       │
-                  └──────────┬───────────┘
-                             │
-       ┌─────────────────────┼─────────────────────┐
-       ▼                     ▼                     ▼
-┌──────────────┐      ┌──────────────┐      ┌──────────────┐
-│    dim_bu    │      │ fact_billing │      │ dim_country  │
-└──────┬───────┘      └──────┬───────┘      └──────┬───────┘
-       │                     │                     │
-       └─────────────────────┼─────────────────────┘
-                             │
-       ┌─────────────────────┼─────────────────────┐
-       ▼                     ▼                     ▼
-┌──────────────┐      ┌──────────────┐      ┌──────────────┐
-│ dim_medical_ │      │ fact_market- │      │ dim_payment  │
-│  department  │      │     ing      │      │              │
-└──────────────┘      └──────────────┘      └──────────────┘
-```
-
-- **Fact Tables:**
-  - `fact_billing` (146 records, 17 fields): Clinical volume, consultation value, revenue actuals, targets, historicals, and baselines across all clinical partitions.
-  - `fact_marketing` (9 records, 11 fields): Digital marketing acquisition channel metrics, actual/target revenue, volume, and RPP.
-  - `fact_medical_crm` (9 records, 11 fields): CRM lead tracking, appointment throughput, actual/target revenue, volume, and CPV.
-- **Dimension Tables:**
-  - `dim_bu` (3 records): Hospital business units (`AMH`, `ASH`, `HJH`).
-  - `dim_country` (2 records): Country markets (`Egypt`, `KSA`).
-  - `dim_medical_department` (10 records): Specialty departments (Cath LAB, ER, Inpatient, Outpatient, ICU, CCU, NICU, PICU, Open Heart, Pharmacy).
-  - `dim_payment` (2 records): Settlement types (`Cash`, `Credit`).
-  - `dim_date` (3 records): Monthly calendar dates and temporal attributes.
-- **Disconnected Matrix Tables:**
-  - `Metrics`: Calculated table providing 18 metric/group combinations for dynamic matrix evaluation.
-  - `Matrix`: Visual category helper table for tabular matrix layouts.
-
-### 📐 Galaxy Schema Representation
-<p align="center">
-  <img src="./Dashboard%20Previews/Model.png" alt="Andalusia Healthcare Performance — Power BI Data Model" width="95%">
-</p>
-
----
-
-## ⚙️ ETL & Power Query Data Pipeline
-
-1. **Extraction & Standardization:**
-   - Multi-source Excel workbooks (`fact_billing.xlsx`, `dim_*.xlsx`) normalized in Power Query (M).
-   - Date keys cast into standard integer surrogate keys (`YYYYMMDD`).
-2. **Schema Cleansing & Typing:**
-   - Currency fields typed as `Fixed Decimal Number` / `Currency` to prevent floating-point calculation drift.
-   - Clinical volume measures typed as `Whole Number` (Integer).
-   - Zero-division guardrails applied across all ratio calculations via DAX `DIVIDE()`.
-3. **Disconnected Modeling:**
-   - Custom DAX table `DATATABLE()` generation for matrix row-swapping without Cartesian product degradation.
-
----
-
-## 📁 Repository Structure
-
-```
-Andalusia-Dashboard/
-│
-├── Andalusia.pbix                      # Production Power BI Report & Semantic Model
-│
-├── Dashboard Previews/                 # High-resolution report screenshots
-│   ├── Landing Page.png                # Dashboard landing page
-│   ├── Overview Page.png               # Executive report view
-│   └── Model.png                       # Galaxy schema diagram
-│
-├── Data/                               # Source dataset workbooks
-│   ├── dim_bu.xlsx                     # Hospital business units dimension
-│   ├── dim_country.xlsx                # Country dimension (Egypt, KSA)
-│   ├── dim_date.xlsx                   # Fiscal calendar & date dimension
-│   ├── dim_medical_department.xlsx     # 10 clinical medical departments
-│   ├── dim_payment.xlsx                # Payment channels (Cash, Credit)
-│   ├── fact_billing.xlsx               # Core hospital billing transactions
-│   ├── fact_marketing.xlsx             # Digital marketing acquisition metrics
-│   └── fact_medical_crm.xlsx           # Patient CRM conversion metrics
-│
-├── LICENSE                             # MIT License
-└── README.md                           # Enterprise documentation & data analysis
-```
-
----
-
-## 🛠️ Tools & Technologies
-- **Business Intelligence:** Microsoft Power BI Desktop (May 2024+ release)
-- **Calculation Engine:** DAX (Data Analysis Expressions) with dynamic disconnected matrix switching
-- **Data Modeling:** Dimensional Star Schema modeling & surrogate key mapping
-- **Data Engineering:** Power Query (M Language) for ETL extraction and typing
-- **Analytics Domain:** Healthcare Financial Management, Hospital Capacity Planning & Clinical Variance Tracking
-
----
-
-## 📜 License & Author
-- **Author:** Kerelos Nakhla ([GitHub Profile](https://github.com/Kerelos-Nakhla) • [Portfolio](https://kerelos-nakhla.github.io/Portofolio/))
+- **Author:** Kerelos Nakhla ([GitHub Profile](https://github.com/Kerelos-Nakhla) • [Portfolio](https://kerelos-nakhla.github.io/Portfolio/))
 - **License:** Licensed under the [MIT License](LICENSE)
