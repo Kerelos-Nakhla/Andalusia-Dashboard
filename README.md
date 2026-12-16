@@ -97,7 +97,8 @@ Andalusia-Dashboard/
 │
 ├── Dashboard Previews/                 # High-resolution report screenshots
 │   ├── Landing Page.png                # Dashboard landing page
-│   ├── Overview Page.png               # Executive report view
+│   ├── 1- Overview Page.png            # Executive report view (dark mode)
+│   ├── 2- Overview Page.png            # Executive report view (light mode)
 │   └── Model.png                       # Galaxy schema diagram
 │
 ├── Data/                               # Source dataset workbooks
@@ -134,10 +135,16 @@ The landing page introduces the Andalusia healthcare analytics experience and it
 </p>
 
 #### 2. Overview Page — Executive Healthcare Dashboard
-Displays the high-level KPI card array, multi-level slicers (Country, Business Unit, Department, Payment Method, Month), and dynamic matrix table reporting financial realization against targets:
+Displays the high-level KPI card array, multi-level slicers (Country, Business Unit, Department, Payment Method, Month), and dynamic matrix table reporting financial realization against targets. The page is built in a dark and a light theme:
 
 <p align="center">
-  <img src="./Dashboard%20Previews/Overview%20Page.png" alt="Andalusia Healthcare Performance — Overview Page" width="95%">
+  <b>Dark mode</b><br>
+  <img src="./Dashboard%20Previews/1-%20Overview%20Page.png" alt="Andalusia Healthcare Performance — Overview Page (dark mode)" width="95%">
+</p>
+
+<p align="center">
+  <b>Light mode</b><br>
+  <img src="./Dashboard%20Previews/2-%20Overview%20Page.png" alt="Andalusia Healthcare Performance — Overview Page (light mode)" width="95%">
 </p>
 
 ## Analysis
@@ -432,3 +439,4 @@ The schema is the set of workbooks in `Data/`, one table per file. Load them int
 
 - **Author:** Kerelos Nakhla ([GitHub Profile](https://github.com/Kerelos-Nakhla) • [Portfolio](https://kerelos-nakhla.github.io/Portfolio/))
 - **License:** Licensed under the [MIT License](LICENSE)
+
