@@ -63,11 +63,6 @@ The analytics architecture integrates clinical throughput, billing, marketing, a
   - `Metrics`: Calculated table providing 18 metric/group combinations for dynamic matrix evaluation.
   - `Matrix`: Visual category helper table for tabular matrix layouts.
 
-#### 📐 Galaxy Schema Representation
-<p align="center">
-  <img src="./Dashboard%20Previews/Model.png" alt="Andalusia Healthcare Performance — Power BI Data Model" width="95%">
-</p>
-
 ### ⚙️ ETL & Power Query Data Pipeline
 
 1. **Extraction & Standardization:**
@@ -148,6 +143,11 @@ Displays the high-level KPI card array, multi-level slicers (Country, Business U
 </p>
 
 ## Analysis
+
+#### 📐 Galaxy Schema Representation
+<p align="center">
+  <img src="./Dashboard%20Previews/Model.png" alt="Andalusia Healthcare Performance — Power BI Data Model" width="95%">
+</p>
 
 ### 📌 Executive Overview
 
